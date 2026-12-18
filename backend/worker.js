@@ -25,7 +25,7 @@ async function createSession(db, userId) {
   return token;
 }
 async function currentUser(request, db) {
-  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return null;
   return await db.prepare("SELECT users.id,users.email FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?")
     .bind(await tokenHash(token), new Date().toISOString()).first() || null;
@@ -39,7 +39,7 @@ export default {
       if (path === "/api/health") return reply({ service: "GAUR OS", status: "online", database: "connected", androidRuntime: "not_connected", storageQuotaBytes: QUOTA_260_GIB });
       if (request.method === "POST" && path === "/api/auth/signup") {
         const body = await request.json(), email = String(body.email || "").trim().toLowerCase(), password = String(body.password || "");
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 10) return reply({ error: "Use a valid email and a password with at least 10 characters." }, 400);
+        if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || password.length < 10) return reply({ error: "Use a valid email and a password with at least 10 characters." }, 400);
         const id = crypto.randomUUID(), salt = toHex(crypto.getRandomValues(new Uint8Array(16))), stored = salt + ":" + await passwordHash(password, salt);
         try { await env.DB.prepare("INSERT INTO users(id,email,password_hash,created_at) VALUES(?,?,?,?)").bind(id, email, stored, new Date().toISOString()).run(); }
         catch { return reply({ error: "An account with this email may already exist." }, 409); }
@@ -71,7 +71,7 @@ export default {
         await env.DB.prepare("INSERT INTO apps(id,user_id,name,app_url,created_at) VALUES(?,?,?,?,?)").bind(id, user.id, name, parsed.href, now).run();
         return reply({ app: { id, name, app_url: parsed.href, created_at: now } }, 201);
       }
-      const deleteApp = path.match(/^\\/api\\/apps\\/([0-9a-f-]{36})$/i);
+      const deleteApp = path.match(/^\/api\/apps\/([0-9a-f-]{36})$/i);
       if (request.method === "DELETE" && deleteApp) {
         const result = await env.DB.prepare("DELETE FROM apps WHERE id=? AND user_id=?").bind(deleteApp[1], user.id).run();
         return reply({ deleted: (result.meta?.changes || 0) > 0 });
