@@ -1,0 +1,11 @@
+name = "gaur-os-control"
+main = "worker.js"
+compatibility_date = "2026-12-18"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gaur-os-control"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+
+[vars]
+ENVIRONMENT = "production"
