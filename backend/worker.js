@@ -1,6 +1,6 @@
 const HEADERS = {
   "content-type": "application/json",
-  "access-control-allow-origin": "https://gaur-os.pages.dev",
+  "access-control-allow-origin": "*",
   "access-control-allow-headers": "content-type,authorization",
   "access-control-allow-methods": "GET,POST,DELETE,OPTIONS"
 };
@@ -41,9 +41,16 @@ export default {
         const body = await request.json(), email = String(body.email || "").trim().toLowerCase(), password = String(body.password || "");
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10) return reply({ error: "Use a valid email and a password with at least 10 characters." }, 400);
         const id = crypto.randomUUID(), salt = toHex(crypto.getRandomValues(new Uint8Array(16))), stored = salt + ":" + await passwordHash(password, salt);
-        try { await env.DB.prepare("INSERT INTO users(id,email,password_hash,created_at) VALUES(?,?,?,?)").bind(id, email, stored, new Date().toISOString()).run(); }
-        catch { return reply({ error: "An account with this email may already exist." }, 409); }
-        return reply({ token: await createSession(env.DB, id), user: { id, email } }, 201);
+        const existing = await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
+        if (existing) return reply({ error: "This email already has an account. Choose Log in instead." }, 409);
+        try {
+          await env.DB.prepare("INSERT INTO users(id,email,password_hash,created_at) VALUES(?,?,?,?)").bind(id, email, stored, new Date().toISOString()).run();
+          const token = await createSession(env.DB, id);
+          return reply({ token, user: { id, email } }, 201);
+        } catch (error) {
+          console.error("GAUR OS signup failed:", error?.stack || error?.message || String(error));
+          return reply({ error: "Account creation failed on the server. Please try again." }, 500);
+        }
       }
       if (request.method === "POST" && path === "/api/auth/login") {
         const body = await request.json(), email = String(body.email || "").trim().toLowerCase(), password = String(body.password || "");
@@ -89,7 +96,8 @@ export default {
       }
       return reply({ error: "Not found" }, 404);
     } catch (error) {
-      return reply({ error: "Request failed" }, 500);
+      console.error("GAUR OS API error:", error?.stack || error?.message || String(error));
+      return reply({ error: "The account service encountered a server error. Please try again." }, 500);
     }
   }
 };
