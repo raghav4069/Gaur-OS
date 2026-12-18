@@ -29,7 +29,7 @@ async function refreshCustomApps(){
 }
 launchpad.addEventListener("click",event=>{
   const button=event.target.closest("[data-custom-url]");
-  if(button){ window.open(button.dataset.customUrl,"_blank","noopener,noreferrer"); }
+  if(button){ window.location.href=button.dataset.customUrl; }
 });
 function addAppPanel(){
   if(!token()){account();return;}
