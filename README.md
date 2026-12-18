@@ -14,10 +14,11 @@ A cloud-connected phone dashboard with a Samsung-inspired glass interface.
 - Private phone-profile listing and creation for signed-in accounts.
 - A requested 260 GiB storage quota recorded per profile (not physically allocated disk space).
 - WhatsApp Web and Google Play website shortcuts.
+- Account-synced custom HTTPS web app and browser-game launcher: add, launch, and remove apps from the GAUR OS Launchpad; entries sync through D1.
 - Explicit runtime status so the UI does not fabricate Android, CPU, RAM, or storage telemetry.
 
 ## Not yet provided
-This project is **not a bootable Android cloud phone yet**. It does not currently run WhatsApp as an installed Android app or provide an installable Google Play Store inside a virtual device. Those require a compatible, properly licensed/certified Android virtualization host. Real CPU/core/RAM readings and actual persistent 260 GiB disk storage also depend on that host. Cloudflare Pages, Workers and D1 provide the website, API and account metadata; they do not provide an Android VM or GPU.
+The custom app library currently launches HTTPS websites and browser games in a new browser tab. It does **not** install native APK files. This project is **not a bootable Android cloud phone yet**. It does not currently run WhatsApp as an installed Android app or provide an installable Google Play Store inside a virtual device. Those require a compatible, properly licensed/certified Android virtualization host. Real CPU/core/RAM readings and actual persistent 260 GiB disk storage also depend on that host. Cloudflare Pages, Workers and D1 provide the website, API and account metadata; they do not provide an Android VM or GPU.
 
 WhatsApp Web is a web shortcut, not an Android installation. The Google Play shortcut opens the official Play Store website; it does not install Android apps into GAUR OS.
 
