@@ -23,3 +23,11 @@ CREATE TABLE IF NOT EXISTS virtual_phones (
 );
 CREATE INDEX IF NOT EXISTS sessions_user_id_idx ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS phones_user_id_idx ON virtual_phones(user_id);
+CREATE TABLE IF NOT EXISTS apps (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  app_url TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_apps_user ON apps(user_id, created_at DESC);
