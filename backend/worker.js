@@ -39,7 +39,7 @@ export default {
       if (path === "/api/health") return reply({ service: "GAUR OS", status: "online", database: "connected", androidRuntime: "not_connected", storageQuotaBytes: QUOTA_260_GIB });
       if (request.method === "POST" && path === "/api/auth/signup") {
         const body = await request.json(), email = String(body.email || "").trim().toLowerCase(), password = String(body.password || "");
-        if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || password.length < 10) return reply({ error: "Use a valid email and a password with at least 10 characters." }, 400);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10) return reply({ error: "Use a valid email and a password with at least 10 characters." }, 400);
         const id = crypto.randomUUID(), salt = toHex(crypto.getRandomValues(new Uint8Array(16))), stored = salt + ":" + await passwordHash(password, salt);
         try { await env.DB.prepare("INSERT INTO users(id,email,password_hash,created_at) VALUES(?,?,?,?)").bind(id, email, stored, new Date().toISOString()).run(); }
         catch { return reply({ error: "An account with this email may already exist." }, 409); }
