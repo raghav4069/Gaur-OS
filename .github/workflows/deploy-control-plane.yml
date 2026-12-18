@@ -10,11 +10,26 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      - name: Check Cloudflare credentials
+        id: credentials
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to enable deployment."
+          fi
       - uses: actions/checkout@v4
+        if: steps.credentials.outputs.configured == 'true'
       - uses: actions/setup-node@v4
+        if: steps.credentials.outputs.configured == 'true'
         with:
           node-version: '22'
       - name: Deploy Worker
+        if: steps.credentials.outputs.configured == 'true'
         working-directory: backend
         run: npx wrangler deploy
         env:
