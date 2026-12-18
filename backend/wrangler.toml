@@ -5,7 +5,7 @@ compatibility_date = "2026-12-18"
 [[d1_databases]]
 binding = "DB"
 database_name = "gaur-os-control"
-database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
+database_id = "19956944-4e04-4180-9d95-8de8883b95a5"
 
 [vars]
 ENVIRONMENT = "production"
