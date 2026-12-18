@@ -13,3 +13,11 @@ This service does **not** run Android. It records virtual-phone profiles and a r
 
 ## Security follow-up before public launch
 Add email verification, password reset, rate limiting, abuse protection, session revocation/logout, account deletion, and a production review of CORS and authentication. Never commit secrets or provider credentials.
+
+## Current deployment (2026-12-18)
+- Cloudflare Worker: `https://gaur-os-control.rgaur8321.workers.dev`
+- D1 database: `gaur-os-control` (APAC); schema tables created.
+- Pages site: `https://gaur-os.pages.dev`
+- The Pages frontend calls the Worker for signup, login, and phone-profile metadata.
+
+The Pages site was deployed directly from the repository contents through the connected Cloudflare account. GitHub Actions deployment remains optional and requires repository secrets; the current direct deployment does not require the user to supply credentials in chat.
