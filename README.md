@@ -1,23 +1,35 @@
 # GAUR OS
 
-A hybrid, cloud-connected Android-style experience with a premium glass interface.
+A cloud-connected phone dashboard with a Samsung-inspired glass interface.
 
-## Project status
-- Web experience: responsive launcher-style dashboard and app drawer.
-- Android client: lightweight WebView APK shell (Android 6.0+, designed to run on Android 10 / Galaxy J8).
-- Cloud gaming: streaming integration interface and provider contract. Actual gameplay requires a separately hosted, GPU-enabled Android/Windows streaming service with compatible game licensing, Play services where required, and game/anti-cheat support. Cloudflare Pages/Workers do not provide Android GPU emulation.
-- Guest mode: no account required for the starter experience; settings are stored locally in the browser.
+## Live services
+- Website: https://gaur-os.pages.dev
+- Cloudflare API: https://gaur-os-control.rgaur8321.workers.dev
+- GitHub: https://github.com/raghav4069/Gaur-OS
 
-## Run the website
-Open `web/index.html` in a browser or deploy the `web/` directory to Cloudflare Pages.
+## Implemented
+- Responsive phone-style web dashboard and Android WebView shell.
+- Cloudflare Worker API for email/password account registration and login.
+- D1 database tables for users, hashed-password records, sessions, and multiple virtual-phone profiles.
+- Private phone-profile listing and creation for signed-in accounts.
+- A requested 260 GiB storage quota recorded per profile (not physically allocated disk space).
+- WhatsApp Web and Google Play website shortcuts.
+- Explicit runtime status so the UI does not fabricate Android, CPU, RAM, or storage telemetry.
 
-Suggested Cloudflare Pages project name: `gaur-os` (expected URL: `https://gaur-os.pages.dev`, once configured and deployed).
+## Not yet provided
+This project is **not a bootable Android cloud phone yet**. It does not currently run WhatsApp as an installed Android app or provide an installable Google Play Store inside a virtual device. Those require a compatible, properly licensed/certified Android virtualization host. Real CPU/core/RAM readings and actual persistent 260 GiB disk storage also depend on that host. Cloudflare Pages, Workers and D1 provide the website, API and account metadata; they do not provide an Android VM or GPU.
 
-## Build the Android APK
-The GitHub Actions workflow **Build GAUR OS APK** builds a debug APK on pushes and manual runs. Download it from the workflow run's Artifacts section.
+WhatsApp Web is a web shortcut, not an Android installation. The Google Play shortcut opens the official Play Store website; it does not install Android apps into GAUR OS.
 
-## Cloud gaming status
-The dashboard includes a provider connection entry point. To enable real cloud gameplay, deploy a compatible streaming host and implement its WebRTC signaling/API adapter in `web/cloud-gaming.js`. No COD Mobile compatibility is promised: it depends on the remote Android image, Google certification/services, region, game policy and anti-cheat.
+## Android APK
+The GitHub Actions workflow **Build GAUR OS APK** creates a debug WebView APK. It loads the live Cloudflare Pages website, so web updates appear in the APK without rebuilding it. The APK is not a standalone Android virtual machine.
 
-## Cloudflare deployment
-Create a Cloudflare Pages project named `gaur-os` and connect this repository with the build output directory set to `web` and no build command. Alternatively, use Wrangler with Cloudflare API credentials stored as GitHub Actions secrets.
+## Cloudflare backend
+- Worker source: `backend/worker.js`
+- D1 schema: `backend/schema.sql`
+- Wrangler configuration: `backend/wrangler.toml`
+- The GitHub deployment workflow can deploy the Worker when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are configured as repository Actions secrets. The currently deployed Worker was published through the connected Cloudflare session.
+- Never commit API tokens, passwords, session tokens, or other secrets.
+
+## Cloud gaming
+The UI has a provider-independent placeholder. Actual streaming requires a separate supported streaming host and a WebRTC/session adapter. No always-free or 24/7 GPU capacity is promised.
