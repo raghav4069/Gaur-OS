@@ -1,6 +1,12 @@
 plugins { id 'com.android.application' }
 android {
-    namespace 'com.gaur.os'
+    namespace 'com.gaur.locks'
     compileSdk 35
-    defaultConfig { applicationId 'com.gaur.os'; minSdk 23; targetSdk 35; versionCode 1; versionName '0.1.0' }
+    defaultConfig {
+        applicationId 'com.gaur.locks'
+        minSdk 23
+        targetSdk 29
+        versionCode 1
+        versionName '1.0.0'
+    }
 }

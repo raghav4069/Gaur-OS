@@ -1,64 +1,34 @@
-const $=s=>document.querySelector(s),API="https://gaur-os-control.rgaur8321.workers.dev",drawer=$("#drawer"),title=$("#panelTitle"),body=$("#panelBody");
-function clock(){const d=new Date();$("#clock").textContent=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});$("#date").textContent=d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric",year:"numeric"})}clock();setInterval(clock,15000);
-const token=()=>localStorage.getItem("gaur-token");
-async function api(path,method="GET",data){const r=await fetch(API+path,{method,headers:{"content-type":"application/json",...(token()?{Authorization:"Bearer "+token()}:{})},...(data?{body:JSON.stringify(data)}:{})});const x=await r.json().catch(()=>({error:"Invalid server response"}));if(!r.ok)throw Error(x.error||"Request failed");return x;}
-function show(name,html){title.textContent=name;body.innerHTML='<div class="panelcontent">'+html+'</div>';drawer.classList.add("show")}function close(){drawer.classList.remove("show")}document.querySelectorAll(".close").forEach(b=>b.onclick=close);drawer.addEventListener("click",e=>{if(e.target===drawer)close()});
-function account(){if(token()){phoneDashboard();return;}show("GAUR OS account",'<div class="notice"><strong>Sign in or create your account</strong><br>Your phone profiles will be private to your account and sync through the GAUR OS cloud service.</div><div class="authswitch"><button class="glassbtn" id="loginTab">Log in</button><button class="glassbtn" id="signupTab">Sign up</button></div><form id="authForm"><label>Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"><label>Password</label><input id="password" type="password" minlength="10" autocomplete="current-password" required placeholder="At least 10 characters"><button class="primary" type="submit" id="authSubmit">Log in</button></form><p id="authMessage" role="status"></p>');let mode="login";const setMode=m=>{mode=m;$("#authSubmit").textContent=m==="login"?"Log in":"Create account";$("#password").autocomplete=m==="login"?"current-password":"new-password";$("#authMessage").textContent="";};$("#loginTab").onclick=()=>setMode("login");$("#signupTab").onclick=()=>setMode("signup");$("#authForm").onsubmit=async e=>{e.preventDefault();const btn=$("#authSubmit");btn.disabled=true;try{const data=await api("/api/auth/"+mode,"POST",{email:$("#email").value,password:$("#password").value});localStorage.setItem("gaur-token",data.token);localStorage.setItem("gaur-user",JSON.stringify(data.user));phoneDashboard();}catch(err){$("#authMessage").textContent=err.message;}finally{btn.disabled=false;}};}
-async function phoneDashboard(){show("My GAUR phones",'<div class="notice">Loading your private phone profiles…</div>');try{const data=await api("/api/phones");body.innerHTML='<div class="panelcontent"><div class="notice"><strong>Signed in as '+escapeHtml(JSON.parse(localStorage.getItem("gaur-user")||"{}").email||"user")+'</strong><br>Each profile is private to your account.</div><div id="phoneList"></div><label>New phone name</label><input id="phoneName" maxlength="40" placeholder="My GAUR Phone"><button class="primary" id="createPhone">＋ Create virtual phone</button><p id="phoneMessage"></p><button class="glassbtn" id="logout">Log out</button><p class="muted">260 GB is the requested quota, not provisioned disk space. Android runtime is not connected yet.</p></div>';const list=$("#phoneList");list.innerHTML=(data.phones||[]).map(p=>'<div class="notice"><strong>'+escapeHtml(p.name)+'</strong><br><small>Runtime: '+escapeHtml(p.runtime_status||"not provisioned")+' · Quota target: 260 GB</small></div>').join("")||'<div class="notice">No phone profiles yet. Create your first one below.</div>';$("#createPhone").onclick=async()=>{try{const result=await api("/api/phones","POST",{name:$("#phoneName").value||"My GAUR Phone"});$("#phoneMessage").textContent="Phone profile created. Android runtime is not provisioned yet.";phoneDashboard();}catch(e){$("#phoneMessage").textContent=e.message;}};$("#logout").onclick=()=>{localStorage.removeItem("gaur-token");localStorage.removeItem("gaur-user");account();};}catch(e){if(e.message.includes("Sign in")||e.message.includes("Session")){localStorage.removeItem("gaur-token");account();}else body.innerHTML='<div class="panelcontent"><div class="notice">'+escapeHtml(e.message)+'</div></div>';}}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function app(name){if(name==="Account"){account();return;}if(name==="WhatsApp"){show("WhatsApp",'<div class="notice"><strong>WhatsApp Web</strong><br>Open WhatsApp Web to link an existing WhatsApp account. This is the web version, not an Android installation inside a cloud phone.</div><a class="primary" href="https://web.whatsapp.com/" target="_blank" rel="noopener">Open WhatsApp Web ↗</a>');return;}if(name==="Play Store"){show("Google Play",'<div class="notice"><strong>Google Play Store</strong><br>Browse the official Play Store website. Installing Android apps inside GAUR OS requires a licensed Google Play-compatible Android virtual machine, which is not connected yet.</div><a class="primary" href="https://play.google.com/store" target="_blank" rel="noopener">Browse Google Play ↗</a>');return;}if(name==="Cloud Games"){show("Cloud gaming",'<div class="notice"><strong>Cloud streaming is not connected.</strong><br>A separate GPU-powered streaming host is required. Cloudflare hosts the interface and account service, not the game emulator or GPU.</div>');return;}if(name==="System Monitor"){show("System monitor",'<div class="notice"><strong>Virtual phone runtime not connected</strong><br>CPU usage, core count and RAM readings will appear when a real Android VM provider is connected. No fake metrics are shown.</div>');return;}const descriptions={Browser:"Browser access is provided by your device.",Files:"Cloud file storage requires a connected storage provider.",Settings:"GAUR OS account and device settings.",Notes:"A notes workspace is planned.",Gallery:"A gallery workspace is planned.",Store:"The GAUR OS catalogue will list supported web apps.",About:"GAUR OS is a cloud phone control panel, not yet a running Android virtual machine."};show(name,'<div class="notice"><strong>'+escapeHtml(name)+'</strong><br>'+ (descriptions[name]||"Welcome to GAUR OS.")+'</div>');}
-document.querySelectorAll("[data-app]").forEach(b=>b.addEventListener("click",()=>app(b.dataset.app)));$("#openApps").onclick=()=>show("App drawer",'<div class="notice">Choose an app from your Launchpad.</div>'+[...document.querySelectorAll(".app")].map(x=>'<button class="glassbtn" style="margin:5px" data-launch="'+x.dataset.app+'">'+x.dataset.app+'</button>').join(""));body.addEventListener("click",e=>{const b=e.target.closest("[data-launch]");if(b)app(b.dataset.launch)});
-$("#gamesBtn").onclick=()=>app("Cloud Games");$("#dockGames").onclick=()=>app("Cloud Games");$("#dockApps").onclick=()=>$("#openApps").click();$("#dockSettings").onclick=()=>app("Settings");$("#quickBtn").onclick=()=>show("Quick settings",'<div class="notice">Guest session · '+(navigator.onLine?"Online":"Offline")+'</div><div class="notice">Brightness and device volume remain controlled by Android.</div>');$("#customize").onclick=()=>show("Personalize",'<p>Choose your accent glow.</p><button class="glassbtn" data-accent="#758dff">Aurora blue</button><button class="glassbtn" data-accent="#b17cff">Violet</button><button class="glassbtn" data-accent="#59d9d0">Aqua</button>');body.addEventListener("click",e=>{const b=e.target.closest("[data-accent]");if(b){document.documentElement.style.setProperty("--accent",b.dataset.accent);document.querySelector(".mark").style.background=b.dataset.accent;localStorage.setItem("gaur-accent",b.dataset.accent)}});const accent=localStorage.getItem("gaur-accent");if(accent)document.querySelector(".mark").style.background=accent;window.addEventListener("online",()=>document.querySelector(".cloud").innerHTML="<i></i> CLOUD CONNECTED");window.addEventListener("offline",()=>document.querySelector(".cloud").textContent="OFFLINE MODE");$("#accountBtn").onclick=account;
-
-
-const launchpad=$("#apps");
-async function refreshCustomApps(){
-  if(!token()) return;
-  try{
-    const data=await api("/api/apps");
-    launchpad.querySelectorAll("[data-custom-url]").forEach(node=>node.remove());
-    (data.apps||[]).forEach(item=>{
-      const button=document.createElement("button");
-      button.className="app custom-app";
-      button.dataset.customUrl=item.app_url;
-      const icon=document.createElement("span"); icon.className="appicon purple"; icon.textContent="＋";
-      const label=document.createElement("span"); label.textContent=item.name;
-      button.append(icon,label); launchpad.append(button);
-    });
-  }catch(error){ /* Sign-in is requested when the user opens the app manager. */ }
-}
-launchpad.addEventListener("click",event=>{
-  const button=event.target.closest("[data-custom-url]");
-  if(button){ window.location.href=button.dataset.customUrl; }
-});
-function addAppPanel(){
-  if(!token()){account();return;}
-  show("Add an app",'<div class="notice"><strong>Add a website or browser game</strong><br>Enter an HTTPS link. It will be saved to your GAUR account and appear as an icon in the Launchpad and APK.</div><form id="addWebAppForm"><label>App or game name</label><input id="newAppName" maxlength="40" required placeholder="Example: My Web Game"><label>Website URL (HTTPS)</label><input id="newAppUrl" type="url" inputmode="url" required placeholder="https://example.com"><button class="primary" type="submit" id="saveWebApp">＋ Add to Launchpad</button></form><p id="addAppMessage" role="status"></p><div class="notice"><strong>Android APK files</strong><br>APK installation is not enabled yet because GAUR OS has no Android virtual machine connected. Uploading an APK here would not make it run. The app library currently supports web apps and browser games.</div><button class="glassbtn" id="manageAppsBtn">Manage added apps</button>');
-  $("#addWebAppForm").onsubmit=async event=>{
-    event.preventDefault();const btn=$("#saveWebApp");btn.disabled=true;
-    try{
-      const result=await api("/api/apps","POST",{name:$("#newAppName").value,url:$("#newAppUrl").value});
-      await refreshCustomApps();$("#addAppMessage").textContent=result.app.name+" added to your Launchpad.";
-      $("#newAppName").value="";$("#newAppUrl").value="";
-    }catch(error){$("#addAppMessage").textContent=error.message;}
-    finally{btn.disabled=false;}
-  };
-  $("#manageAppsBtn").onclick=manageApps;
-}
-async function manageApps(){
-  try{
-    const data=await api("/api/apps");
-    const rows=(data.apps||[]).map(item=>'<div class="notice app-manage-row"><div><strong>'+escapeHtml(item.name)+'</strong><br><small>'+escapeHtml(item.app_url)+'</small></div><button class="glassbtn danger-btn" data-remove-app="'+escapeHtml(item.id)+'">Remove</button></div>').join("");
-    show("My added apps",(rows||'<div class="notice">You have not added any web apps yet.</div>')+'<button class="glassbtn" id="backAddApp">＋ Add another app</button>');
-    $("#backAddApp").onclick=addAppPanel;
-  }catch(error){show("My added apps",'<div class="notice">'+escapeHtml(error.message)+'</div>');}
-}
-body.addEventListener("click",async event=>{
-  const remove=event.target.closest("[data-remove-app]");
-  if(!remove)return;
-  remove.disabled=true;
-  try{await api("/api/apps/"+encodeURIComponent(remove.dataset.removeApp),"DELETE");await refreshCustomApps();manageApps();}
-  catch(error){remove.disabled=false;alert(error.message);}
-});
-$("#addAppBtn").onclick=addAppPanel;
-if(token()) refreshCustomApps();
+(() => {
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const state={theme:"oneui",layout:"grid",clock:"classic",wall:"aurora",aodclock:"digital",aodcolor:"#c8d6ff",cccolor:"#9ab7ff",light:"#648cff",tiles:["Wi-Fi","Bluetooth","Mobile data","Torch","Airplane","Power saving"],allTiles:["Wi-Fi","Bluetooth","Mobile data","Torch","Airplane","Power saving","Location","Hotspot","Do not disturb","Screen record","Dark mode","Battery saver"]};
+try{Object.assign(state,JSON.parse(localStorage.getItem("gaurLocksSettings")||"{}"))}catch(e){}
+const save=()=>localStorage.setItem("gaurLocksSettings",JSON.stringify(state));
+const toast=(msg="Saved on this device")=>{const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)};
+function page(id){$$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===id));window.scrollTo({top:0,behavior:"smooth"})}
+$$("[data-page]").forEach(b=>b.onclick=()=>page(b.dataset.page));
+$$("[data-go]").forEach(b=>b.onclick=()=>page(b.dataset.go));
+function renderTiles(){const tileIcon={"Wi-Fi":"⌁","Bluetooth":"ᛒ","Mobile data":"▥","Torch":"☼","Airplane":"✈","Power saving":"♧","Location":"⌖","Hotspot":"◉","Do not disturb":"⊖","Screen record":"▣","Dark mode":"☾","Battery saver":"♧"};["#ccTiles","#fullTiles"].forEach(sel=>{const el=$(sel);if(!el)return;el.innerHTML=state.tiles.map((t,i)=>'<button class="cc-tile '+(i<2?'on':'')+'" type="button"><span>'+tileIcon[t]+'</span><b>'+t+'</b></button>').join("");$$(".cc-tile",el).forEach(b=>b.onclick=()=>b.classList.toggle("on"))});$("#tilePicker").innerHTML=state.allTiles.map(t=>'<button class="tile-option '+(state.tiles.includes(t)?'picked':'')+'" data-tile="'+t+'">'+t+'</button>').join("");$$("[data-tile]").forEach(b=>b.onclick=()=>{const t=b.dataset.tile;if(state.tiles.includes(t)){if(state.tiles.length>2)state.tiles=state.tiles.filter(x=>x!==t)}else if(state.tiles.length<12)state.tiles.push(t);renderTiles();save()})}
+function applyTheme(){document.body.dataset.theme=state.theme;$$("[data-theme]").forEach(b=>b.classList.toggle("selected",b.dataset.theme===state.theme));save()}
+function applyLayout(){const p=$("#controlPreview");p.dataset.layout=state.layout;$("#fullPanel").dataset.layout=state.layout;$$("[data-layout]").forEach(b=>b.classList.toggle("selected",b.dataset.layout===state.layout));save()}
+function applyAod(){const el=$("#aodPreview");el.dataset.clock=state.aodclock;el.style.setProperty("--aod-color",state.aodcolor);const glow=+($("#aodGlowRange")?.value||45);$("#aodGlow")?.style.setProperty("opacity",glow/100);const bright=+($("#aodBrightness")?.value||18);el.style.setProperty("--aod-bright",bright/45);$$("[data-aodclock]").forEach(b=>b.classList.toggle("selected",b.dataset.aodclock===state.aodclock));$$("[data-aodcolor]").forEach(b=>b.classList.toggle("selected",b.dataset.aodcolor===state.aodcolor))}
+function applyLighting(){const el=$("#lightPreview");el.style.setProperty("--light-color",state.light);el.style.setProperty("--light-intensity",(+($("#lightIntensity")?.value||55))/100);el.style.setProperty("--light-size",($("#lightSize")?.value||68)+"%");el.style.setProperty("--light-dim",(+($("#lightDim")?.value||35))/100);el.classList.toggle("animate",$("#lightAnimate")?.checked!==false);$$("[data-light]").forEach(b=>b.classList.toggle("selected",b.dataset.light===state.light))}
+$$("[data-theme]").forEach(b=>b.onclick=()=>{state.theme=b.dataset.theme;applyTheme();toast("Theme applied")});
+$$("[data-layout]").forEach(b=>b.onclick=()=>{state.layout=b.dataset.layout;applyLayout()});
+$$("[data-clock]").forEach(b=>b.onclick=()=>{state.clock=b.dataset.clock;$$("[data-clock]").forEach(x=>x.classList.toggle("selected",x===b));$("#lockPreview").dataset.clock=state.clock;save()});
+$$("[data-wall]").forEach(b=>b.onclick=()=>{state.wall=b.dataset.wall;$$("[data-wall]").forEach(x=>x.classList.toggle("selected",x===b));$("#lockPreview").dataset.wall=state.wall;save()});
+$$("[data-aodclock]").forEach(b=>b.onclick=()=>{state.aodclock=b.dataset.aodclock;applyAod()});
+$$("[data-aodcolor]").forEach(b=>b.onclick=()=>{state.aodcolor=b.dataset.aodcolor;applyAod()});
+$$("[data-cccolor]").forEach(b=>b.onclick=()=>{state.cccolor=b.dataset.cccolor;$("#controlPreview").style.setProperty("--cc-accent",state.cccolor);$("#fullPanel").style.setProperty("--cc-accent",state.cccolor);$$("[data-cccolor]").forEach(x=>x.classList.toggle("selected",x===b));save()});
+$$("[data-light]").forEach(b=>b.onclick=()=>{state.light=b.dataset.light;applyLighting();save()});
+$("#lockClockSize").oninput=e=>$("#lockPreview").style.setProperty("--clock-size",e.target.value+"px");
+["showDate","showNotify","showShortcuts"].forEach(id=>$("#"+id).onchange=e=>{$("#lockPreview").classList.toggle("hide-"+id,!e.target.checked)});
+$("#aodGlowRange").oninput=applyAod;$("#aodBrightness").oninput=applyAod;
+["tileSize","panelBlur","panelOpacity"].forEach(id=>$("#"+id).oninput=()=>{const p=$("#controlPreview"),f=$("#fullPanel");const val=$("#"+id).value;if(id==="tileSize"){p.style.setProperty("--tile-size",val+"%");f.style.setProperty("--tile-size",val+"%")}if(id==="panelBlur"){p.style.setProperty("--panel-blur",val+"px");f.style.setProperty("--panel-blur",val+"px")}if(id==="panelOpacity"){p.style.setProperty("--panel-alpha",val/100);f.style.setProperty("--panel-alpha",val/100)}});
+["lightIntensity","lightSize","lightDim","lightAnimate"].forEach(id=>$("#"+id).oninput=applyLighting);
+$("#saveLock").onclick=()=>{save();toast("Lock screen style saved")};$("#saveAod").onclick=()=>{save();toast("AOD style saved")};$("#saveLighting").onclick=()=>{save();toast("Lighting saved")};
+$("#openControl").onclick=()=>$("#fullControl").classList.add("show");$("#closeControl").onclick=()=>$("#fullControl").classList.remove("show");$("#fullControl").onclick=e=>{if(e.target.id==="fullControl")e.currentTarget.classList.remove("show")};
+$("#settingsBtn").onclick=()=>page("lighting");
+$("#lockPreview").dataset.clock=state.clock;$("#lockPreview").dataset.wall=state.wall;$("#controlPreview").style.setProperty("--cc-accent",state.cccolor);$("#fullPanel").style.setProperty("--cc-accent",state.cccolor);$("#aodPreview").dataset.clock=state.aodclock;
+const now=new Date();const time=now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false});const date=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}).toUpperCase();$("#lockTime").textContent=time;$("#aodTime").textContent=time;$("#lockDate").textContent=date;$("#aodDate").textContent=date.replace(","," ·");
+$("#lockClockSize").dispatchEvent(new Event("input"));applyTheme();applyLayout();applyAod();applyLighting();renderTiles();
+})();

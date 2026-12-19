@@ -1,4 +1,4 @@
-name: Deploy GAUR OS to Cloudflare Pages
+name: Deploy GAUR Locks to Cloudflare Pages
 on:
   workflow_dispatch:
   push:

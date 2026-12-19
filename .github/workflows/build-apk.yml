@@ -1,4 +1,4 @@
-name: Build GAUR OS APK
+name: Build GAUR Locks APK
 on:
   push:
     branches: [main]
@@ -22,6 +22,6 @@ jobs:
         run: gradle -p android assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: GAUR-OS-debug-APK
+          name: GAUR-Locks-debug-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
