@@ -16,8 +16,6 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.content.Context;
-import android.content.pm.ServiceInfo;
 
 public class PanelService extends Service {
     private WindowManager wm;
@@ -32,10 +30,15 @@ public class PanelService extends Service {
             startForeground(41,n);
         }
         if (Settings.canDrawOverlays(this)) showBubble();
+        else stopSelf();
     }
     private WindowManager.LayoutParams params(int w,int h,int gravity) {
         int type=Build.VERSION.SDK_INT>=26?WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY:WindowManager.LayoutParams.TYPE_PHONE;
-        return new WindowManager.LayoutParams(w,h,type,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT,gravity);
+        WindowManager.LayoutParams p=new WindowManager.LayoutParams(w,h,type,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT);
+        p.gravity=gravity;
+        return p;
     }
     private void showBubble() {
         wm=(WindowManager)getSystemService(WINDOW_SERVICE);
@@ -51,7 +54,7 @@ public class PanelService extends Service {
         addTile(row,"Wi-Fi",()->open(Settings.ACTION_WIFI_SETTINGS)); addTile(row,"Bluetooth",()->open(Settings.ACTION_BLUETOOTH_SETTINGS)); addTile(row,"Airplane",()->open(Settings.ACTION_AIRPLANE_MODE_SETTINGS)); root.addView(row);
         LinearLayout row2=new LinearLayout(this); row2.setOrientation(LinearLayout.HORIZONTAL);
         addTile(row2,"Display",()->open(Settings.ACTION_DISPLAY_SETTINGS)); addTile(row2,"Sound",()->open(Settings.ACTION_SOUND_SETTINGS)); addTile(row2,"Notifications",()->open("android.settings.NOTIFICATION_LISTENER_SETTINGS")); root.addView(row2);
-        TextView hint=new TextView(this); hint.setText("System toggles open Android settings where direct control is restricted. Swipe down from the top for Samsung's original notification shade."); hint.setTextColor(Color.LTGRAY); hint.setPadding(0,24,0,0); root.addView(hint);
+        TextView hint=new TextView(this); hint.setText("Some protected system controls open Android settings. Samsung's original notification shade remains available."); hint.setTextColor(Color.LTGRAY); hint.setPadding(0,24,0,0); root.addView(hint);
         panel=root;
         WindowManager.LayoutParams p=params(WindowManager.LayoutParams.MATCH_PARENT,WindowManager.LayoutParams.WRAP_CONTENT,Gravity.TOP);
         p.flags=WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN|WindowManager.LayoutParams.FLAG_DIM_BEHIND;
