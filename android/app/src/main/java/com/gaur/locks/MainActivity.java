@@ -10,7 +10,6 @@ import android.view.Window;
 
 public class MainActivity extends Activity {
     private WebView web;
-    private static final String START_URL = "https://gaur-os.pages.dev";
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         Window w = getWindow();
@@ -20,12 +19,12 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(Color.rgb(8, 10, 22));
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
-        web.getSettings().setMediaPlaybackRequiresUserGesture(true);
+        web.getSettings().setAllowFileAccess(true);
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
         setContentView(web);
-        if (state != null) web.restoreState(state);
-        else web.loadUrl(START_URL);
+        if (state != null && web.restoreState(state) != null) return;
+        web.loadUrl("file:///android_asset/index.html");
     }
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
