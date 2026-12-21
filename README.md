@@ -30,3 +30,19 @@ You can also build locally with Java 17 and Gradle 8.9:
 gradle -p android :app:assembleDebug
 gradle -p android :island:assembleDebug
 ```
+
+
+## Gaur Island 1.1.0 feature update
+
+Implemented in the Android app module:
+- Live clock with 12/24-hour preference and optional date.
+- Battery percentage, charging state, power-connected indicator, temperature, and healthy-battery status.
+- Notification preview toggle, app label, title and body preview (requires notification access).
+- User-adjustable island width, panel opacity, and corner radius.
+- Six accent presets: ice blue, violet, rose, amber, white, and mint.
+- Optional entry/tap animations and notification vibration.
+- Optional reboot auto-start (requires overlay permission; Android background-start restrictions may still apply).
+- Drag-to-position with saved screen coordinates.
+- Expanded/collapsed interaction and persistent foreground service notification.
+
+These are implemented features, not a claim that all 400 roadmap items are complete. The remaining roadmap needs staged development and device testing, especially media-session controls, call UI, app-specific notification actions, theme editor, gestures, and Samsung-specific behavior.
