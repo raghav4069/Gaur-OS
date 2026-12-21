@@ -1,4 +1,4 @@
-name: Build GAUR Locks APK
+name: Build GAUR Locks and Gaur Island APKs
 on:
   push:
     branches: [main]
@@ -17,10 +17,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle -p android assembleDebug
+      - name: Build GAUR Locks APK
+        run: gradle -p android :app:assembleDebug
+      - name: Build Gaur Island APK
+        run: gradle -p android :island:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: GAUR-Locks-debug-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gaur-Island-debug-APK
+          path: android/island/build/outputs/apk/debug/island-debug.apk
           if-no-files-found: error
