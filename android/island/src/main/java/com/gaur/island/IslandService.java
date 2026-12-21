@@ -88,8 +88,13 @@ public class IslandService extends Service {
         int type=Build.VERSION.SDK_INT>=26?WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY:WindowManager.LayoutParams.TYPE_PHONE;
         WindowManager.LayoutParams p=new WindowManager.LayoutParams(w,h,type,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,PixelFormat.TRANSLUCENT);
-        p.gravity=Gravity.TOP|Gravity.CENTER_HORIZONTAL;
-        p.y=prefs().getInt("posY",8);p.x=prefs().getInt("posX",0);return p;
+        // Use TOP|LEFT coordinates so drag offsets are unambiguous on Android 10.
+        p.gravity=Gravity.TOP|Gravity.LEFT;
+        int screenW=getResources().getDisplayMetrics().widthPixels;
+        int defaultX=Math.max(0,(screenW-w)/2);
+        p.x=prefs().getInt("posX",defaultX);
+        p.y=prefs().getInt("posY",8);
+        return p;
     }
     private void showIsland(){
         pill=new LinearLayout(this);pill.setGravity(Gravity.CENTER);pill.setOrientation(LinearLayout.VERTICAL);
@@ -104,7 +109,14 @@ public class IslandService extends Service {
         status.setPadding(0,7,0,0);expanded.addView(status);
         expanded.setVisibility(View.GONE);pill.addView(expanded);
         params=makeParams(islandWidth(),48);applySettings();refresh();
+        // Attach the same gesture handler to every visible island surface.
+        // This prevents child TextViews/containers from swallowing drag gestures.
+        pill.setClickable(true);
         pill.setOnTouchListener((v,e)->handleTouch(e));
+        mainText.setOnTouchListener((v,e)->handleTouch(e));
+        clockText.setOnTouchListener((v,e)->handleTouch(e));
+        expanded.setOnTouchListener((v,e)->handleTouch(e));
+        detailText.setOnTouchListener((v,e)->handleTouch(e));
         try{wm.addView(pill,params);if(prefs().getBoolean("animations",true)){
             pill.setScaleX(.65f);pill.setScaleY(.65f);pill.animate().scaleX(1).scaleY(1).setDuration(380).setInterpolator(new OvershootInterpolator()).start();
         }}catch(Exception ex){stopSelf();}
@@ -114,12 +126,22 @@ public class IslandService extends Service {
             case MotionEvent.ACTION_DOWN:downX=e.getRawX();downY=e.getRawY();startX=params.x;startY=params.y;dragging=false;return true;
             case MotionEvent.ACTION_MOVE:
                 float dx=e.getRawX()-downX,dy=e.getRawY()-downY;
-                if(Math.abs(dx)>8||Math.abs(dy)>8)dragging=true;
-                if(dragging){params.x=startX+(int)dx;params.y=Math.max(0,startY+(int)dy);try{wm.updateViewLayout(pill,params);}catch(Exception ignored){}}
+                if(Math.abs(dx)>6||Math.abs(dy)>6)dragging=true;
+                if(dragging){
+                    int screenW=getResources().getDisplayMetrics().widthPixels;
+                    int screenH=getResources().getDisplayMetrics().heightPixels;
+                    int viewW=pill.getWidth()>0?pill.getWidth():params.width;
+                    int viewH=pill.getHeight()>0?pill.getHeight():48;
+                    params.x=Math.max(0,Math.min(screenW-viewW,startX+(int)dx));
+                    params.y=Math.max(0,Math.min(screenH-viewH,startY+(int)dy));
+                    try{wm.updateViewLayout(pill,params);}catch(Exception ignored){}
+                }
                 return true;
             case MotionEvent.ACTION_UP:
-                if(dragging)prefs().edit().putInt("posX",params.x).putInt("posY",params.y).apply();
-                else toggle();return true;
+                if(dragging){
+                    prefs().edit().putInt("posX",params.x).putInt("posY",params.y).apply();
+                } else toggle();
+                return true;
         }return false;
     }
     private void toggle(){
