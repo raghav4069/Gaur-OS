@@ -144,7 +144,7 @@ public class IslandService extends Service {
         boolean showBattery=prefs().getBoolean("showBattery",true);
         boolean showClock=prefs().getBoolean("showClock",true);
         boolean showDate=prefs().getBoolean("showDate",false);
-        String time=new SimpleDateFormat(prefs().getBoolean("hour24","true").equals("true")?"HH:mm":"hh:mm a",Locale.getDefault()).format(new Date());
+        String time=new SimpleDateFormat(prefs().getBoolean("hour24",true)?"HH:mm":"hh:mm a",Locale.getDefault()).format(new Date());
         String date=new SimpleDateFormat("EEE, d MMM",Locale.getDefault()).format(new Date());
         if(mainText.getText().toString().contains(" · ") && !mainText.getText().toString().contains("% battery")){
             // Preserve the latest notification headline until the next battery update.
