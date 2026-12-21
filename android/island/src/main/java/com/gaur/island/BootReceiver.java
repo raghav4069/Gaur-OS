@@ -10,7 +10,8 @@ public class BootReceiver extends BroadcastReceiver {
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
             && Settings.canDrawOverlays(context)
             && context.getSharedPreferences("island", Context.MODE_PRIVATE).getBoolean("auto_start", false)) {
-            context.startService(new Intent(context, IslandService.class));
+            if (android.os.Build.VERSION.SDK_INT >= 26) context.startForegroundService(new Intent(context, IslandService.class));
+            else context.startService(new Intent(context, IslandService.class));
         }
     }
 }
