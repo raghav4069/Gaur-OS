@@ -106,18 +106,6 @@ PY
 
 # The upstream app is the deliverable. Build all module APKs too so their original modules
 # remain available; Android 10 runtime compatibility still needs device-level validation.
-gradle --no-daemon :app:assembleDebug \
-  :modules:automation:assembleDebug \
-  :modules:calendar:assembleDebug \
-  :modules:voice:assembleDebug \
-  :modules:ai:assembleDebug \
-  :modules:updater:assembleDebug \
-  :modules:speech:assembleDebug \
-  :modules:screen:assembleDebug \
-  :modules:weather:assembleDebug \
-  :modules:scanner:assembleDebug
+gradle --no-daemon :app:assembleDebug
 mkdir -p "$GITHUB_WORKSPACE/output"
-cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/output/Gaur-Iceland-debug.apk"
-for m in automation calendar voice ai updater speech screen weather scanner; do
-  cp "modules/$m/build/outputs/apk/debug/$m-debug.apk" "$GITHUB_WORKSPACE/output/Gaur-Iceland-module-$m-debug.apk"
-done
+cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/output/Gaur-Iceland.apk"

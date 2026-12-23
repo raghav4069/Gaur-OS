@@ -22,9 +22,9 @@ jobs:
           gradle-version: '8.11.1'
       - name: Import and build original source for Android 10
         run: bash scripts/build-gaur-iceland.sh
-      - name: Upload Gaur Iceland and original modules
+      - name: Upload Gaur Iceland single APK
         uses: actions/upload-artifact@v4
         with:
-          name: Gaur-Iceland-Android10-original-source-build
+          name: Gaur-Iceland-Android10-single-app
           path: output/*.apk
           if-no-files-found: error
