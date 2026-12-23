@@ -3,11 +3,14 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.gaur.island'
     compileSdk 35
+
     defaultConfig {
         applicationId 'com.gaur.island'
+        // Android 8.0+; includes the Galaxy J8 running Android 10 (API 29).
         minSdk 26
+        // Keep target at API 29 for the Android 10 compatibility build.
         targetSdk 29
-        versionCode 2
-        versionName '1.1.0'
+        versionCode 3
+        versionName '1.2.0-android10'
     }
 }
