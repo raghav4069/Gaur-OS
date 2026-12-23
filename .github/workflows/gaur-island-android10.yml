@@ -1,4 +1,4 @@
-name: Gaur Island Android 10 APK
+name: Gaur Iceland Android 10 APK
 on:
   push:
     branches:
@@ -26,6 +26,6 @@ jobs:
       - name: Upload Android 10 APK
         uses: actions/upload-artifact@v4
         with:
-          name: Gaur-Island-Android10-debug
+          name: Gaur-Iceland-Android10-debug
           path: android/island/build/outputs/apk/debug/island-debug.apk
           if-no-files-found: error
