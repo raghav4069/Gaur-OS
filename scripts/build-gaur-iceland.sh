@@ -52,6 +52,40 @@ for p in Path(".").rglob("*.xml"):
     s = s.replace('Dynamic Island', 'Gaur Iceland')
     s = s.replace('Set up Dynamic Island', 'Set up Gaur Iceland')
     p.write_text(s)
+# Android 10 compatibility: upstream overlay code used API-30-only WindowMetrics,
+# Display.cutout and WindowInsets.Type APIs without guards. On API 29 those calls
+# prevent the accessibility overlay from attaching, even after permissions are granted.
+p = Path("app/src/main/java/com/ajit/dynamicisland/ui/IslandOverlay.kt")
+t = p.read_text()
+t = t.replace(
+    "        val bounds = wm.maximumWindowMetrics.bounds\n",
+    """        val bounds = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            wm.maximumWindowMetrics.bounds
+        } else {
+            val metrics = android.util.DisplayMetrics()
+            @Suppress("DEPRECATION")
+            wm.defaultDisplay.getRealMetrics(metrics)
+            android.graphics.Rect(0, 0, metrics.widthPixels, metrics.heightPixels)
+        }
+"""
+)
+t = t.replace(
+    "            display?.cutout?.boundingRects\n",
+    """            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display?.cutout?.boundingRects else null)
+"""
+)
+t = t.replace(
+    "            val sbVisible = insets.isVisible(WindowInsets.Type.statusBars())\n",
+    """            val sbVisible = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                insets.isVisible(WindowInsets.Type.statusBars())
+            } else {
+                @Suppress("DEPRECATION")
+                insets.systemWindowInsetTop > 0
+            }
+"""
+)
+p.write_text(t)
+
 # Galaxy J8 SM-J810G runs a 32-bit Android userspace. Build the three
 # native-engine modules for armeabi-v7a instead of arm64-v8a so Package Manager
 # can install them on this device. Engine capability still needs runtime validation.
