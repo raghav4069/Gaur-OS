@@ -52,6 +52,19 @@ for p in Path(".").rglob("*.xml"):
     s = s.replace('Dynamic Island', 'Gaur Iceland')
     s = s.replace('Set up Dynamic Island', 'Set up Gaur Iceland')
     p.write_text(s)
+# Galaxy J8 SM-J810G runs a 32-bit Android userspace. Build the three
+# native-engine modules for armeabi-v7a instead of arm64-v8a so Package Manager
+# can install them on this device. Engine capability still needs runtime validation.
+for rel in (
+    "modules/ai/build.gradle.kts",
+    "modules/speech/build.gradle.kts",
+    "modules/voice/build.gradle.kts",
+):
+    p = Path(rel)
+    if p.exists():
+        t = p.read_text()
+        t = t.replace('abiFilters += listOf("arm64-v8a")', 'abiFilters += listOf("armeabi-v7a")')
+        p.write_text(t)
 for p in Path("app/src/main/res").rglob("strings.xml"):
     s = p.read_text().replace(">Dynamic Island<", ">Gaur Iceland<")
     p.write_text(s)
